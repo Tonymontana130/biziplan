@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  /* Paleta Euskadi */
+  --color-basque-green: #2D6A4F;
+  --color-basque-teal: #1B4F72;
+  --color-basque-sea: #2E86AB;
+  --color-basque-sand: #F5CBA7;
+  --color-basque-stone: #7F8C8D;
+  --color-basque-cream: #FDFBF7;
+  --color-basque-red: #C0392B;
+
+  /* Colores por categoría */
+  --color-category-escapada: #2E86AB;
+  --color-category-comer: #E67E22;
+  --color-category-deporte: #27AE60;
+  --color-category-fiesta: #8E44AD;
+
+  /* Fuentes */
+  --font-display: "Playfair Display", serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  /* Border radius extra */
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+}
+
+@layer base {
+  body {
+    @apply font-sans bg-basque-cream text-gray-800 antialiased;
+    margin: 0;
+  }
+
+  #root {
+    min-height: 100svh;
+  }
+}
