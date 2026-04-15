@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { usePlanes } from '@/hooks/usePlanes'
 import { useFilters } from '@/hooks/useFilters'
-import { Header } from '@/components/layout/Header'
 import { FilterBar } from '@/components/layout/FilterBar'
 import { PlanGrid } from '@/components/plans/PlanGrid'
 import { PlanDetail } from '@/components/plans/PlanDetail'
@@ -56,8 +55,13 @@ export function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-basque-cream">
-      <Header />
+    <div className="min-h-screen bg-basque-cream pb-20 md:pb-0">
+      <header className="md:hidden bg-white border-b border-gray-100 px-4 py-3">
+        <h1 className="font-display text-2xl font-bold leading-none">
+          <span className="text-basque-green">Bizi</span>
+          <span className="text-basque-sea">Plan</span>
+        </h1>
+      </header>
       <main className="max-w-7xl mx-auto px-4 py-5">
         <FilterBar
           categorias={categorias}
