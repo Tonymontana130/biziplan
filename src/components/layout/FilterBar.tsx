@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import type { Categoria, Subcategoria } from '@/types/plan'
 import { useFilters } from '@/hooks/useFilters'
 import { Select } from '@/components/ui/Select'
@@ -12,7 +13,19 @@ interface FilterBarProps {
 
 export function FilterBar({ categorias, subcategorias, totalPlanes }: FilterBarProps) {
   const { filters, setFilter, resetFilters, activeCount } = useFilters()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [sheetOpen, setSheetOpen] = useState(false)
+
+  const isTrending = searchParams.get('sort') === 'trending'
+
+  const toggleTrending = () => {
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev)
+      if (isTrending) next.delete('sort')
+      else { next.set('sort', 'trending'); next.delete('plan') }
+      return next
+    }, { replace: true })
+  }
   const [personasInput, setPersonasInput] = useState(
     filters.personas !== null ? String(filters.personas) : '',
   )
@@ -131,6 +144,19 @@ export function FilterBar({ categorias, subcategorias, totalPlanes }: FilterBarP
           🌙 Próximamente
         </div>
       </div>
+
+      {/* Tendencias */}
+      <button
+        onClick={toggleTrending}
+        className={`h-9 px-4 rounded-xl text-sm font-semibold flex items-center gap-1.5 transition-colors ${
+          isTrending
+            ? 'bg-basque-sea text-white'
+            : 'bg-white border border-gray-200 text-gray-600 hover:border-basque-sea/40 hover:text-basque-sea'
+        }`}
+      >
+        <span>🔥</span>
+        <span>Tendencias</span>
+      </button>
 
       {/* Reset */}
       {activeCount > 0 && (

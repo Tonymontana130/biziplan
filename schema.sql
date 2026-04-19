@@ -47,20 +47,20 @@ ALTER TABLE categorias    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE subcategorias ENABLE ROW LEVEL SECURITY;
 ALTER TABLE planes        ENABLE ROW LEVEL SECURITY;
 
--- Lectura pública (sin auth en MVP)
+-- Lectura pública para anónimos y autenticados
 CREATE POLICY "Lectura pública de categorias"
   ON categorias FOR SELECT
-  TO anon
+  TO anon, authenticated
   USING (true);
 
 CREATE POLICY "Lectura pública de subcategorias"
   ON subcategorias FOR SELECT
-  TO anon
+  TO anon, authenticated
   USING (true);
 
 CREATE POLICY "Lectura pública de planes"
   ON planes FOR SELECT
-  TO anon
+  TO anon, authenticated
   USING (true);
 
 -- -------------------------------------------------------

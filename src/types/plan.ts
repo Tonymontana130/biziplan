@@ -30,6 +30,7 @@ export interface Plan {
   ubicacion_texto: string
   url_fotos: string | null
   url_mapa: string | null
+  likes_count: number
   created_at: string
   categorias: Categoria
   subcategorias: Subcategoria

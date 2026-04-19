@@ -2,6 +2,9 @@ import type { Plan } from '@/types/plan'
 import { Modal } from '@/components/ui/Modal'
 import { Badge } from '@/components/ui/Badge'
 import { Chip } from '@/components/ui/Chip'
+import { useAuth } from '@/contexts/AuthContext'
+import { useLikes } from '@/contexts/LikesContext'
+import { useSavedPlans } from '@/contexts/SavedPlansContext'
 
 interface PlanDetailProps {
   plan: Plan | null
@@ -15,6 +18,14 @@ const territorioColor: Record<string, string> = {
 }
 
 export function PlanDetail({ plan, onClose }: PlanDetailProps) {
+  const { user, openAuthModal } = useAuth()
+  const { isLiked, toggleLike, getDisplayCount } = useLikes()
+  const { isSaved, toggleSave } = useSavedPlans()
+
+  const liked = plan ? isLiked(plan.id) : false
+  const saved = plan ? isSaved(plan.id) : false
+  const displayCount = plan ? getDisplayCount(plan) : 0
+
   return (
     <Modal isOpen={plan !== null} onClose={onClose}>
       {plan && (
@@ -100,6 +111,45 @@ export function PlanDetail({ plan, onClose }: PlanDetailProps) {
               ))}
             </div>
           )}
+
+          {/* Me gusta + Guardar */}
+          <div className="flex gap-3 mb-3">
+            <button
+              onClick={() => void toggleLike(plan.id)}
+              className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold border transition-colors ${
+                liked
+                  ? 'bg-red-50 border-red-200 text-red-600'
+                  : 'bg-white border-gray-200 text-gray-600 hover:border-red-200 hover:text-red-500'
+              }`}
+            >
+              <span>{liked ? '❤️' : '🤍'}</span>
+              <span>{liked ? 'Te gusta' : 'Me gusta'}</span>
+              <span className="opacity-60 text-xs">({displayCount} esta semana)</span>
+            </button>
+
+            {user ? (
+              <button
+                onClick={() => void toggleSave(plan.id)}
+                className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold border transition-colors ${
+                  saved
+                    ? 'bg-basque-sea/10 border-basque-sea/30 text-basque-sea'
+                    : 'bg-white border-gray-200 text-gray-600 hover:border-basque-sea/30 hover:text-basque-sea'
+                }`}
+              >
+                <span>{saved ? '🔖' : '📌'}</span>
+                <span>{saved ? 'Guardado' : 'Guardar'}</span>
+              </button>
+            ) : (
+              <button
+                onClick={openAuthModal}
+                className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold border border-dashed border-gray-200 text-gray-400 bg-white hover:border-basque-sea/40 hover:text-basque-sea transition-colors"
+                title="Inicia sesión para guardar"
+              >
+                <span>📌</span>
+                <span>Guardar</span>
+              </button>
+            )}
+          </div>
 
           {/* Acciones */}
           <div className="flex gap-3">

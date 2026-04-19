@@ -1,26 +1,35 @@
-import { NavLink } from 'react-router-dom'
-
-const ROUTE_ITEMS = [
-  { to: '/', icon: '🏠', label: 'Inicio', end: true },
-  { to: '/explorar', icon: '🔍', label: 'Explorar', end: false },
-]
-
-const PLACEHOLDER_ITEMS = [
-  { icon: '🔥', label: 'Tendencias' },
-  { icon: '👤', label: 'Perfil' },
-]
-
-const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  isActive
-    ? 'flex flex-col items-center justify-center gap-0.5 flex-1 py-2 text-basque-sea'
-    : 'flex flex-col items-center justify-center gap-0.5 flex-1 py-2 text-gray-500'
+import { NavLink, useNavigate, useLocation, useSearchParams } from 'react-router-dom'
+import { useAuth } from '@/contexts/AuthContext'
 
 const desktopLinkClass = ({ isActive }: { isActive: boolean }) =>
   isActive
     ? 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold text-basque-sea bg-basque-sea/10'
     : 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:text-basque-sea hover:bg-basque-sea/5 transition-colors'
 
+const mobileNavClass = (active: boolean) =>
+  active
+    ? 'flex flex-col items-center justify-center gap-0.5 flex-1 py-2 text-basque-sea'
+    : 'flex flex-col items-center justify-center gap-0.5 flex-1 py-2 text-gray-500'
+
 export function NavBar() {
+  const { user, signOut, openAuthModal } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
+
+  const isTrendingActive =
+    location.pathname === '/explorar' && searchParams.get('sort') === 'trending'
+
+  const handlePerfilClick = () => {
+    if (user) navigate('/perfil')
+    else openAuthModal()
+  }
+
+  const handleSignOut = async () => {
+    await signOut()
+    navigate('/')
+  }
+
   return (
     <>
       {/* Desktop: fixed top */}
@@ -37,46 +46,85 @@ export function NavBar() {
 
           {/* Nav links */}
           <nav className="flex items-center gap-1">
-            {ROUTE_ITEMS.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={desktopLinkClass}>
-                <span>{item.icon}</span>
-                <span>{item.label}</span>
-              </NavLink>
-            ))}
-            {PLACEHOLDER_ITEMS.map((item) => (
+            <NavLink to="/" end className={desktopLinkClass}>
+              <span>🏠</span><span>Inicio</span>
+            </NavLink>
+            <NavLink to="/explorar" end className={desktopLinkClass}>
+              <span>🔍</span><span>Explorar</span>
+            </NavLink>
+            <button
+              onClick={() => navigate('/explorar?sort=trending')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                isTrendingActive
+                  ? 'text-basque-sea bg-basque-sea/10 font-semibold'
+                  : 'text-gray-600 hover:text-basque-sea hover:bg-basque-sea/5'
+              }`}
+            >
+              <span>🔥</span><span>Tendencias</span>
+            </button>
+
+            {user ? (
+              <div className="flex items-center gap-1 ml-2 pl-2 border-l border-gray-100">
+                <NavLink to="/perfil" className={desktopLinkClass}>
+                  <span>👤</span>
+                  <span className="max-w-[120px] truncate">{user.email?.split('@')[0]}</span>
+                </NavLink>
+                <button
+                  onClick={handleSignOut}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  Salir
+                </button>
+              </div>
+            ) : (
               <button
-                key={item.label}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-400 cursor-not-allowed"
-                aria-disabled="true"
-                title="Próximamente"
+                onClick={openAuthModal}
+                className="ml-2 flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-semibold bg-basque-sea text-white hover:bg-basque-teal transition-colors"
               >
-                <span>{item.icon}</span>
-                <span>{item.label}</span>
+                Entrar
               </button>
-            ))}
+            )}
           </nav>
         </div>
       </header>
 
       {/* Mobile: fixed bottom */}
       <nav className="flex md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-gray-100 pb-safe">
-        {ROUTE_ITEMS.map((item) => (
-          <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
-            <span className="text-xl">{item.icon}</span>
-            <span className="text-[10px] font-medium leading-none">{item.label}</span>
-          </NavLink>
-        ))}
-        {PLACEHOLDER_ITEMS.map((item) => (
-          <button
-            key={item.label}
-            className="flex flex-col items-center justify-center gap-0.5 flex-1 py-2 text-gray-400 cursor-not-allowed"
-            aria-disabled="true"
-            title="Próximamente"
-          >
-            <span className="text-xl">{item.icon}</span>
-            <span className="text-[10px] font-medium leading-none">{item.label}</span>
-          </button>
-        ))}
+        <NavLink
+          to="/"
+          end
+          className={({ isActive }) => mobileNavClass(isActive)}
+        >
+          <span className="text-xl">🏠</span>
+          <span className="text-[10px] font-medium leading-none">Inicio</span>
+        </NavLink>
+
+        <NavLink
+          to="/explorar"
+          end
+          className={({ isActive }) => mobileNavClass(isActive && !isTrendingActive)}
+        >
+          <span className="text-xl">🔍</span>
+          <span className="text-[10px] font-medium leading-none">Explorar</span>
+        </NavLink>
+
+        <button
+          onClick={() => navigate('/explorar?sort=trending')}
+          className={mobileNavClass(isTrendingActive)}
+        >
+          <span className="text-xl">🔥</span>
+          <span className="text-[10px] font-medium leading-none">Tendencias</span>
+        </button>
+
+        <button
+          onClick={handlePerfilClick}
+          className={mobileNavClass(location.pathname === '/perfil')}
+        >
+          <span className="text-xl">👤</span>
+          <span className="text-[10px] font-medium leading-none">
+            {user ? 'Perfil' : 'Entrar'}
+          </span>
+        </button>
       </nav>
     </>
   )

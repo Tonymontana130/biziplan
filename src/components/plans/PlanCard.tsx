@@ -1,6 +1,7 @@
 import type { Plan } from '@/types/plan'
 import { Badge } from '@/components/ui/Badge'
 import { Chip } from '@/components/ui/Chip'
+import { useLikes } from '@/contexts/LikesContext'
 
 interface PlanCardProps {
   plan: Plan
@@ -17,6 +18,9 @@ export function PlanCard({ plan, onClick }: PlanCardProps) {
   const tags = plan.etiquetas ?? []
   const visibleTags = tags.slice(0, 3)
   const extraTags = tags.length - visibleTags.length
+  const { isLiked, toggleLike, getDisplayCount } = useLikes()
+  const liked = isLiked(plan.id)
+  const displayCount = getDisplayCount(plan)
 
   return (
     <article
@@ -65,6 +69,20 @@ export function PlanCard({ plan, onClick }: PlanCardProps) {
           )}
         </div>
       )}
+
+      {/* Like */}
+      <div className="flex items-center justify-between pt-1 border-t border-gray-50 mt-auto">
+        <span className="text-[11px] text-gray-400">❤️ {displayCount} esta semana</span>
+        <button
+          onClick={(e) => { e.stopPropagation(); void toggleLike(plan.id) }}
+          className={`flex items-center gap-1 text-sm transition-colors ${
+            liked ? 'text-red-500' : 'text-gray-300 hover:text-red-400'
+          }`}
+          aria-label={liked ? 'Quitar me gusta' : 'Me gusta'}
+        >
+          <span className="text-base">{liked ? '❤️' : '🤍'}</span>
+        </button>
+      </div>
     </article>
   )
 }

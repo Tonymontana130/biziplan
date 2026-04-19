@@ -37,15 +37,47 @@ export function LandingPage() {
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    const sevenDaysAgo = new Date()
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
+
     supabase
-      .from('planes')
-      .select('*, categorias(id, nombre), subcategorias(id, nombre, categoria_id)')
-      .limit(100)
-      .then(({ data }) => {
-        if (data && data.length > 0) {
-          const shuffled = [...data].sort(() => Math.random() - 0.5)
-          setTrending(shuffled.slice(0, 6) as Plan[])
+      .from('likes')
+      .select('plan_id')
+      .gte('created_at', sevenDaysAgo.toISOString())
+      .then(async ({ data: likesData }) => {
+        let orderedIds: number[] = []
+
+        if (likesData && likesData.length > 0) {
+          const countMap = new Map<number, number>()
+          for (const { plan_id } of likesData) {
+            const id = Number(plan_id)
+            countMap.set(id, (countMap.get(id) ?? 0) + 1)
+          }
+          orderedIds = [...countMap.entries()]
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 6)
+            .map(([id]) => id)
         }
+
+        if (orderedIds.length > 0) {
+          const { data } = await supabase
+            .from('planes')
+            .select('*, categorias(id, nombre), subcategorias(id, nombre, categoria_id)')
+            .in('id', orderedIds)
+          if (data) {
+            const ordered = orderedIds.map(id => data.find(p => Number(p.id) === id)).filter(Boolean)
+            setTrending(ordered as Plan[])
+          }
+        } else {
+          // Fallback: más likeados en total
+          const { data } = await supabase
+            .from('planes')
+            .select('*, categorias(id, nombre), subcategorias(id, nombre, categoria_id)')
+            .order('likes_count', { ascending: false })
+            .limit(6)
+          if (data) setTrending(data as Plan[])
+        }
+
         setLoading(false)
       })
   }, [])
